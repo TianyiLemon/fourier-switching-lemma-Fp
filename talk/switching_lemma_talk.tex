@@ -1,0 +1,513 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning}
+
+% Beamer theorem environments
+\setbeamertemplate{theorems}[numbered]
+\newtheorem{proposition}{Proposition}
+
+% Macros
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\DT}{\mathrm{DT}}
+\newcommand{\fdeg}{\mathrm{fdeg}}
+\DeclareMathOperator{\AND}{AND}
+\DeclareMathOperator{\OR}{OR}
+
+\title{A Fourier-Analytic Switching Lemma over $\mathbb{F}_p$}
+\subtitle{And Why Parity is Hard for Constant-Depth Circuits}
+\author{Yipin Wang}
+\institute{\texttt{yipinw2@illinois.edu}}
+\date{}
+
+\begin{document}
+
+% =====================================================================
+\begin{frame}
+\titlepage
+\end{frame}
+
+% =====================================================================
+\begin{frame}{The Big Picture}
+
+\begin{block}{The Question}
+Can constant-depth circuits compute PARITY?
+\end{block}
+
+\pause
+\vspace{1em}
+
+\textbf{Boolean case ($p = 2$):} \\
+$\text{PARITY}(x_1, \ldots, x_n) = x_1 \oplus x_2 \oplus \cdots \oplus x_n$
+
+\pause
+\vspace{1em}
+
+\textbf{Prime field case (general $p$):} \\
+$\text{PARITY}_p(x_1, \ldots, x_n) = \mathbf{1}\bigl[\sum_i x_i \equiv 0 \pmod{p}\bigr]$
+
+where each $x_i \in \{0, 1, \ldots, p-1\}$
+
+\pause
+\vspace{1em}
+
+\begin{alertblock}{Answer (Håstad '86, this work)}
+NO! Requires exponential size $2^{n^{\Omega(1)}}$ for depth $d$.
+\end{alertblock}
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Why Should You Care?}
+
+\textbf{1. Separations in complexity theory}
+\begin{itemize}
+\item AC$^0$ = constant-depth, polynomial-size circuits
+\item PARITY $\notin$ AC$^0$ is a \emph{proven} separation (rare!)
+\item Extends to non-Boolean alphabets
+\end{itemize}
+
+\pause
+\vspace{1em}
+
+\textbf{2. The switching lemma is a fundamental tool}
+\begin{itemize}
+\item Used in PRG constructions, communication complexity, proof complexity
+\item Fourier-analytic proof gives quantitative bounds on spectrum
+\end{itemize}
+
+\pause
+\vspace{1em}
+
+\textbf{3. Beautiful math}
+\begin{itemize}
+\item Connects circuit complexity to harmonic analysis
+\item The proof fits on one slide!
+\end{itemize}
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Circuits over $\Fp$}
+
+\textbf{Alphabet:} $\Fp = \{0, 1, 2, \ldots, p-1\}$ for prime $p$
+
+\pause
+\vspace{1em}
+
+\textbf{Generalized AND gate:}
+\[
+\AND_k(x_1, \ldots, x_k) = 
+\begin{cases}
+1 & \text{if all } x_i \neq 0 \\
+0 & \text{otherwise}
+\end{cases}
+\]
+
+\pause
+\vspace{0.5em}
+
+\textbf{Generalized OR gate:}
+\[
+\OR_k(x_1, \ldots, x_k) = 
+\begin{cases}
+1 & \text{if some } x_i \neq 0 \\
+0 & \text{otherwise}
+\end{cases}
+\]
+
+\pause
+\vspace{1em}
+
+\begin{example}
+For $p = 2$: these are the standard Boolean AND and OR.
+
+For $p = 3$: $\AND_2(1, 2) = 1$, $\AND_2(1, 0) = 0$, $\OR_2(0, 0) = 0$.
+\end{example}
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Decision Tree Depth}
+
+\begin{definition}
+$\DT(f)$ = minimum depth of a tree that computes $f$ by querying variables.
+\end{definition}
+
+\pause
+
+\begin{center}
+\begin{tikzpicture}[
+    level 1/.style={sibling distance=4cm},
+    level 2/.style={sibling distance=1.3cm},
+    every node/.style={circle,draw,minimum size=0.8cm},
+    leaf/.style={rectangle,draw,minimum size=0.6cm}
+]
+\node {$x_1$}
+    child {node {$x_2$}
+        child {node[leaf] {0} edge from parent node[left,draw=none] {\small 0}}
+        child {node[leaf] {0} edge from parent node[left,draw=none] {\small 1}}
+        child {node[leaf] {0} edge from parent node[right,draw=none] {\small 2}}
+        edge from parent node[left,draw=none] {\small 0}
+    }
+    child {node[leaf] {1} edge from parent node[left,draw=none] {\small 1}}
+    child {node[leaf] {1} edge from parent node[right,draw=none] {\small 2}};
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.5em}
+This tree computes $\AND_2$ over $\F_3$. Depth = 2.
+
+\pause
+\vspace{1em}
+
+\textbf{Key fact:} $\DT(\AND_k) = \DT(\OR_k) = k$.
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Random Restrictions}
+
+\begin{definition}
+A \textbf{random restriction} $\rho$ with parameter $q$:
+\begin{itemize}
+\item Each variable independently:
+\begin{itemize}
+\item stays \emph{alive} with probability $q$
+\item is \emph{killed} (fixed to random value in $\Fp$) with probability $1-q$
+\end{itemize}
+\end{itemize}
+\end{definition}
+
+\pause
+\vspace{1em}
+
+\begin{example}
+$f = \AND_5(x_1, x_2, x_3, x_4, x_5)$ over $\F_3$.
+
+Restriction: $x_2 \mapsto 1$, $x_4 \mapsto 2$, others alive.
+
+$f|_\rho = \AND_3(x_1, x_3, x_5)$. \quad (Still an AND gate!)
+\end{example}
+
+\pause
+\vspace{1em}
+
+\begin{alertblock}{Key Observation}
+Restricting an AND/OR gate gives either:
+\begin{itemize}
+\item A \textbf{constant} (if some fixed value ``kills'' it), or
+\item An \textbf{AND/OR gate on fewer variables}.
+\end{itemize}
+\end{alertblock}
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{The Switching Lemma}
+
+\begin{theorem}[Switching Lemma over $\Fp$]
+Let $f$ be an AND or OR gate of fan-in $K$. Under random restriction with parameter $q$:
+\[
+\Pr_\rho\bigl[\DT(f|_\rho) \geq s\bigr] \leq (C_p \cdot qK)^s
+\]
+\end{theorem}
+
+\pause
+\vspace{1em}
+
+\textbf{In words:} After restriction, large decision tree depth is \emph{exponentially unlikely}.
+
+\pause
+\vspace{1em}
+
+\textbf{Intuition:}
+\begin{itemize}
+\item Each variable has probability $q$ of surviving
+\item Need $\geq s$ surviving variables for $\DT \geq s$
+\item Probability $\approx (qK)^s$ (plus correlations handled by Fourier analysis)
+\end{itemize}
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Fourier Analysis on $\Fp^n$: The Basics}
+
+Let $\omega = e^{2\pi i/p}$ (primitive $p$-th root of unity).
+
+\pause
+\vspace{1em}
+
+\textbf{Characters:} For $\alpha \in \Fp^n$, define
+\[
+\chi_\alpha(x) = \omega^{\langle \alpha, x \rangle} = \omega^{\sum_i \alpha_i x_i}
+\]
+
+\pause
+\vspace{0.5em}
+
+\textbf{Fourier expansion:} Every $f: \Fp^n \to \mathbb{C}$ can be written as
+\[
+f(x) = \sum_{\alpha \in \Fp^n} \hat{f}(\alpha) \cdot \chi_\alpha(x)
+\]
+
+\pause
+\vspace{0.5em}
+
+\textbf{Degree:} $|\alpha| = \#\{i : \alpha_i \neq 0\}$ (number of active coordinates)
+
+\pause
+\vspace{0.5em}
+
+\textbf{$L_1$ norm at high degrees:}
+\[
+L_1^{\geq s}(f) = \sum_{|\alpha| \geq s} |\hat{f}(\alpha)|
+\]
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{The Key Computation: AND Gate Fourier Transform}
+
+\begin{proposition}
+For $f = \AND_k$ on $\Fp^k$:
+\[
+\hat{f}(\alpha) = \frac{1}{p^k} \prod_{i=1}^{k} \theta_{\alpha_i}
+\]
+where $\theta_a = \sum_{v=1}^{p-1} \omega^{-av} = \begin{cases} p-1 & a = 0 \\ -1 & a \neq 0 \end{cases}$
+\end{proposition}
+
+\pause
+\vspace{1em}
+
+\textbf{Consequence:}
+\[
+|\hat{f}(\alpha)| = \frac{(p-1)^{k - |\alpha|}}{p^k}
+\]
+
+\pause
+\vspace{0.5em}
+
+\textbf{Lower bound:}
+\[
+\boxed{L_1^{\geq s}(\AND_k) \geq \left(\frac{p-1}{p}\right)^s \quad \text{for } k \geq s}
+\]
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Why Does This Formula Work?}
+
+$\AND_k(x) = \prod_{i=1}^k \mathbf{1}[x_i \neq 0]$
+
+\pause
+\vspace{1em}
+
+\textbf{Step 1:} Fourier coefficient factors over coordinates:
+\[
+\hat{f}(\alpha) = \frac{1}{p^k} \sum_{x \in \Fp^k} \AND_k(x) \cdot \omega^{-\langle\alpha, x\rangle}
+= \frac{1}{p^k} \prod_{i=1}^k \underbrace{\left(\sum_{v=1}^{p-1} \omega^{-\alpha_i v}\right)}_{\theta_{\alpha_i}}
+\]
+
+\pause
+\vspace{0.5em}
+
+\textbf{Step 2:} Evaluate $\theta_a$:
+\begin{itemize}
+\item If $a = 0$: $\theta_0 = \sum_{v=1}^{p-1} 1 = p - 1$
+\item If $a \neq 0$: $\theta_a = \sum_{v=0}^{p-1} \omega^{-av} - 1 = 0 - 1 = -1$
+\end{itemize}
+
+\pause
+\vspace{0.5em}
+
+\textbf{Key point:} \emph{All} Fourier coefficients are nonzero!
+
+This means $\fdeg(\AND_k) = k$ exactly.
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{The Proof in One Slide}
+
+\textbf{Goal:} $\Pr[\DT(f|_\rho) \geq s] \leq (C_p \cdot qK)^s$
+
+\pause
+\vspace{1em}
+
+\textbf{Step 1: Lower bound.} If $\DT(f|_\rho) \geq s$, then $f|_\rho = \AND_J$ or $\OR_J$ with $J \geq s$.
+\[
+L_1^{\geq s}(f|_\rho) \geq \left(\frac{p-1}{p}\right)^s
+\]
+
+\pause
+\vspace{0.5em}
+
+\textbf{Step 2: Upper bound.} (Standard, adapts from Tal '17)
+\[
+\E_\rho\bigl[L_1^{\geq s}(f|_\rho)\bigr] \leq (C_p \cdot qK)^s
+\]
+
+\pause
+\vspace{0.5em}
+
+\textbf{Step 3: Markov's inequality.}
+\begin{align*}
+\Pr[\DT(f|_\rho) \geq s] 
+&\leq \Pr\left[L_1^{\geq s}(f|_\rho) \geq \left(\frac{p-1}{p}\right)^s\right] \\
+&\leq \frac{\E[L_1^{\geq s}(f|_\rho)]}{((p-1)/p)^s} 
+\leq \left(\frac{C_p \cdot p}{p-1} \cdot qK\right)^s \quad \qed
+\end{align*}
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{From Switching Lemma to AC$^0$ Lower Bound}
+
+\textbf{Setup:} Depth-$d$ circuit of size $M$ computing PARITY$_p$.
+
+\pause
+\vspace{1em}
+
+\textbf{Strategy:} Apply $d-1$ rounds of random restriction.
+
+\pause
+\vspace{0.5em}
+
+\begin{enumerate}
+\item<3-> \textbf{Each round:} Apply switching lemma to bottom gates.
+    \begin{itemize}
+    \item Most gates get $\DT < s = O(\log n)$
+    \item ``Flatten'' simplified gates into their parents
+    \item Depth decreases by 1
+    \end{itemize}
+
+\item<4-> \textbf{After $d-1$ rounds:} Circuit has depth 1 with $\DT < s$.
+
+\item<5-> \textbf{Contradiction:} PARITY$_p$ on surviving variables needs $\DT = |A| = n^{\Omega(1)} \gg s$.
+\end{enumerate}
+
+\pause[6]
+\vspace{1em}
+
+\begin{block}{Conclusion}
+$M \geq 2^{n^{\Omega(1/d)}}$ — exponential in $n^{\epsilon}$ for any fixed depth $d$.
+\end{block}
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{A Surprise: The DT--Fourier Degree Gap}
+
+\begin{proposition}
+For any $f: \Fp^n \to \{0,1\}$:
+\[
+\fdeg(f) \leq \DT(f) \leq \#\{\text{relevant variables}\}
+\]
+\end{proposition}
+
+\pause
+\vspace{1em}
+
+\textbf{Both inequalities can be strict!}
+
+\pause
+\vspace{0.5em}
+
+\begin{example}[Gap over $\F_2$!]
+$f(x_1, x_2, x_3) = \mathbf{1}[\text{Hamming weight} \in \{1, 2\}]$
+\begin{itemize}
+\item $\DT(f) = 3$ (must query all variables in worst case)
+\item $\fdeg(f) = 2$ (the degree-3 coefficient $\hat{f}(\{1,2,3\}) = 0$)
+\end{itemize}
+\end{example}
+
+\pause
+\vspace{0.5em}
+
+\textbf{Why doesn't this break the proof?}
+
+Because AND/OR gates have $\fdeg = \DT$ exactly. The gap only affects \emph{generic} functions!
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Summary}
+
+\begin{itemize}
+\item<1-> \textbf{Main result:} Switching lemma over $\Fp$ with same form as Boolean case
+\[
+\Pr[\DT(f|_\rho) \geq s] \leq (C_p \cdot qK)^s
+\]
+
+\item<2-> \textbf{Key insight:} AND/OR gates have explicit Fourier transform
+\[
+|\widehat{\AND_k}(\alpha)| = \frac{(p-1)^{k-|\alpha|}}{p^k}
+\]
+
+\item<3-> \textbf{No penalty factor:} Unlike what we initially conjectured, there's no $\gamma_p < 1$ penalty in the switching lemma.
+
+\item<4-> \textbf{Application:} PARITY$_p \notin$ AC$^0$ over $\Fp$ for all primes $p$.
+
+\item<5-> \textbf{Bonus:} Discovered that $\DT > \fdeg$ is possible even over $\F_2$.
+\end{itemize}
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Open Questions}
+
+\begin{enumerate}
+\item \textbf{Optimal constants:} What is the best $C_p$?
+
+\vspace{0.5em}
+
+\item \textbf{DT--Fourier gap:} Is $\DT(f) - \fdeg(f) \leq 1$ always? 
+
+(True in all cases we checked, but unproven.)
+
+\vspace{0.5em}
+
+\item \textbf{Mixed-prime circuits:} Can we handle circuits with gates modulo different primes?
+
+\vspace{0.5em}
+
+\item \textbf{Tight bounds:} Does the optimal AC$^0$ lower bound $\exp(\Omega(n^{1/(d-1)}))$ extend to $\Fp$?
+\end{enumerate}
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{}
+
+\begin{center}
+{\Huge Thank you!}
+
+\vspace{2em}
+
+{\large Questions?}
+
+\vspace{3em}
+
+\texttt{yipinw2@illinois.edu}
+\end{center}
+
+\end{frame}
+
+% =====================================================================
+\begin{frame}{Acknowledgements}
+
+\begin{itemize}
+\item Makrand Sinha for his lectures on Fourier analysis over $\F_2$
+\item My parents for their constant help and support over the years
+\end{itemize}
+
+\end{frame}
+
+\end{document}
